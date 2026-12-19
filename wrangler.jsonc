@@ -1,0 +1,46 @@
+{
+  // Postfinch — unlimited mailboxes on Cloudflare Workers.
+  //
+  // Deploys the Worker `postfinch` with a D1 database and a KV namespace for files.
+  // The Deploy to Cloudflare flow pre-fills these names, so a fresh install
+  // needs no edits; an existing install keeps whatever ids are already in here.
+  // Files (raw mail, attachments, profile pictures) live in Workers KV instead of
+  // R2: KV is part of the Workers Free plan and needs no payment method.
+  //
+  // Keep "name" and WORKER_NAME identical — Email Routing rules point at WORKER_NAME.
+  //
+  // `build.command` runs the SPA build for both `wrangler deploy` and Cloudflare's
+  // Git builds, so `dist/client` always exists when the assets are uploaded.
+  "name": "postfinchofficial",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "build": {
+    "command": "npm run build",
+  },
+  "observability": { "enabled": true },
+  "vars": {
+    "APP_NAME": "Postfinch",
+    // The name of THIS worker. Email Routing rules point here, so it must match `name` above.
+    "WORKER_NAME": "postfinchofficial",
+  },
+  "assets": {
+    "directory": "dist/client",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"],
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "postfinchofficial",
+      "database_id": "4481bc73-ab4f-41a6-9a6d-1fceb053d511",
+    },
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "FILES","id": "eb4a862bea864bf5b0f529197bb9efd3",
+      // No id on purpose: `wrangler deploy` (and the Deploy to Cloudflare button)
+      // creates the namespace and writes its id here on the first deploy.
+    },
+  ],
+}
